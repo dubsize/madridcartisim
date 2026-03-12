@@ -553,30 +553,59 @@ function availBadge(iso) {
   return '<span class="avail-badge avail-ok">זמין</span>';
 }
 async function api(path) {
-  const r = await fetch(BASE+path, {headers:{'X-Auth-Token':API_KEY}});
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const r = await fetch(BASE + path, {
+      headers: { 'X-Auth-Token': API_KEY },
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  } catch(e) {
+    clearTimeout(timeout);
+    throw e;
+  }
 }
 
-let allUpcoming=[], activeTab='all';
+let allUpcoming=[], allResults=[], activeTab='all';
 
-async function loadMatches() {
-  const el = document.getElementById('matches-container');
+async function loadAll() {
+  const mEl = document.getElementById('matches-container');
+  const rEl = document.getElementById('results-container');
   try {
-    const from = new Date().toISOString().split('T')[0];
-    const to   = new Date(Date.now()+60*864e5).toISOString().split('T')[0];
+    const now    = new Date();
+    const from   = new Date(now - 21*864e5).toISOString().split('T')[0];
+    const to     = new Date(now + 60*864e5).toISOString().split('T')[0];
     const isOurs = m => TEAM_IDS.includes(m.homeTeam?.id)||TEAM_IDS.includes(m.awayTeam?.id);
-    const [liga,cl] = await Promise.all([
-      api(`/competitions/PD/matches?dateFrom=${from}&dateTo=${to}&status=SCHEDULED`),
-      api(`/competitions/CL/matches?dateFrom=${from}&dateTo=${to}&status=SCHEDULED`)
+
+    // One call per competition — fetch both scheduled + finished in one date range
+    const [liga, cl] = await Promise.all([
+      api(`/competitions/PD/matches?dateFrom=${from}&dateTo=${to}`),
+      api(`/competitions/CL/matches?dateFrom=${from}&dateTo=${to}`)
     ]);
-    allUpcoming = [
+
+    const all = [
       ...(liga.matches||[]).filter(isOurs).map(m=>({...m,comp:'PD'})),
       ...(cl.matches||[]).filter(isOurs).map(m=>({...m,comp:'CL'}))
-    ].sort((a,b)=>new Date(a.utcDate)-new Date(b.utcDate)).slice(0,12);
+    ];
+
+    allUpcoming = all
+      .filter(m => m.status === 'SCHEDULED' || m.status === 'TIMED' || m.status === 'POSTPONED')
+      .sort((a,b) => new Date(a.utcDate)-new Date(b.utcDate))
+      .slice(0,12);
+
+    allResults = all
+      .filter(m => m.status === 'FINISHED')
+      .sort((a,b) => new Date(b.utcDate)-new Date(a.utcDate))
+      .slice(0,6);
+
     renderMatches('all');
+    renderResults();
   } catch(e) {
-    el.innerHTML='<div class="error-state">⚠️ לא ניתן לטעון משחקים כרגע</div>';
+    mEl.innerHTML='<div class="error-state">⚠️ לא ניתן לטעון נתונים כרגע — נסה שוב מאוחר יותר</div>';
+    rEl.innerHTML='';
   }
 }
 
@@ -605,39 +634,23 @@ function switchTab(teamId, btn) {
   renderMatches(teamId);
 }
 
-async function loadResults() {
-  const el=document.getElementById('results-container');
-  try {
-    const to   = new Date().toISOString().split('T')[0];
-    const from = new Date(Date.now()-21*864e5).toISOString().split('T')[0];
-    const isOurs = m => TEAM_IDS.includes(m.homeTeam?.id)||TEAM_IDS.includes(m.awayTeam?.id);
-    const [liga,cl] = await Promise.all([
-      api(`/competitions/PD/matches?dateFrom=${from}&dateTo=${to}&status=FINISHED`),
-      api(`/competitions/CL/matches?dateFrom=${from}&dateTo=${to}&status=FINISHED`)
-    ]);
-    const results = [
-      ...(liga.matches||[]).filter(isOurs).map(m=>({...m,comp:'PD'})),
-      ...(cl.matches||[]).filter(isOurs).map(m=>({...m,comp:'CL'}))
-    ].sort((a,b)=>new Date(b.utcDate)-new Date(a.utcDate)).slice(0,6);
-    if (!results.length){el.innerHTML='<div class="error-state">אין תוצאות</div>';return;}
-    el.innerHTML='<div class="results-grid">'+results.map(m=>{
-      const icon=m.comp==='CL'?'⚽':'🏆';
-      const hg=m.score?.fullTime?.home??'?', ag=m.score?.fullTime?.away??'?';
-      return `<div class="result-card">
-        <div class="result-header"><span class="result-comp">${icon} ${COMPS[m.comp]}</span><span class="result-date">${fmtDate(m.utcDate)}</span></div>
-        <div class="result-body"><div class="result-teams">
-          <span class="result-team">${heTeam(m.homeTeam?.name||'')}</span>
-          <span class="result-score">${hg} – ${ag}</span>
-          <span class="result-team away">${heTeam(m.awayTeam?.name||'')}</span>
-        </div></div></div>`;
-    }).join('')+'</div>';
-  } catch(e) {
-    el.innerHTML='<div class="error-state">⚠️ לא ניתן לטעון תוצאות כרגע</div>';
-  }
+function renderResults() {
+  const el = document.getElementById('results-container');
+  if (!allResults.length){el.innerHTML='<div class="error-state">אין תוצאות אחרונות</div>';return;}
+  el.innerHTML='<div class="results-grid">'+allResults.map(m=>{
+    const icon=m.comp==='CL'?'⚽':'🏆';
+    const hg=m.score?.fullTime?.home??'?', ag=m.score?.fullTime?.away??'?';
+    return `<div class="result-card">
+      <div class="result-header"><span class="result-comp">${icon} ${COMPS[m.comp]}</span><span class="result-date">${fmtDate(m.utcDate)}</span></div>
+      <div class="result-body"><div class="result-teams">
+        <span class="result-team">${heTeam(m.homeTeam?.name||'')}</span>
+        <span class="result-score">${hg} – ${ag}</span>
+        <span class="result-team away">${heTeam(m.awayTeam?.name||'')}</span>
+      </div></div></div>`;
+  }).join('')+'</div>';
 }
 
-loadMatches();
-loadResults();
+loadAll();
 </script>
 </body>
 </html>

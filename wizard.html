@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מדריד טיקטס — מצא כרטיסים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dark: #9B7A2E;
+  --black: #080808;
+  --dark: #101010;
+  --dark2: #181818;
+  --dark3: #222222;
+  --white: #F5F0E8;
+  --gray: #7A7A72;
+  --gray-light: #3A3A32;
+  --green: #2ECC71;
+  --red: #E74C3C;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Heebo', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  direction: rtl;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(201,168,76,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 70%, rgba(201,168,76,0.04) 0%, transparent 60%);
+}
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.035) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+nav {
+  position: fixed; top: 0; width: 100%;
+  z-index: 100; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  background: rgba(8,8,8,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.logo-text { font-size: 1rem; font-weight: 700; color: var(--white); }
+.logo-text span { color: var(--gold); }
+.nav-back { font-size: 0.82rem; color: var(--gray); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+.nav-back:hover { color: var(--gold-light); }
+
+main {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px 1rem 60px;
+}
+
+/* PROGRESS */
+.progress-wrap { width: 100%; max-width: 560px; margin-bottom: 2rem; }
+.progress-steps { display: flex; align-items: center; margin-bottom: 0.6rem; }
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--gray-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: var(--gray);
+  transition: all 0.35s; flex-shrink: 0; background: var(--dark);
+}
+.step-dot.done { background: var(--gold-dark); border-color: var(--gold-dark); color: #000; }
+.step-dot.active { background: var(--gold); border-color: var(--gold); color: #000; box-shadow: 0 0 0 4px rgba(201,168,76,0.2); }
+.step-line { flex: 1; height: 2px; background: var(--gray-light); transition: background 0.35s; }
+.step-line.done { background: var(--gold-dark); }
+.progress-label { font-size: 0.75rem; color: var(--gray); text-align: center; }
+.progress-label span { color: var(--gold); font-weight: 600; }
+
+/* CARD */
+.wizard-card {
+  width: 100%; max-width: 560px;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.12);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+
+/* STEPS */
+.step { display: none; flex-direction: column; padding: 2.5rem; animation: stepIn 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+.step.active { display: flex; }
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.step-emoji { font-size: 2.2rem; margin-bottom: 0.875rem; display: block; }
+.step-question { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 0.4rem; line-height: 1.2; }
+.step-sub { font-size: 0.875rem; color: var(--gray); margin-bottom: 1.6rem; line-height: 1.5; }
+
+/* OPTIONS */
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.opt-btn {
+  background: var(--dark3);
+  border: 2px solid rgba(255,255,255,0.06);
+  border-radius: 12px; padding: 1rem;
+  cursor: pointer; transition: all 0.18s;
+  text-align: right; display: flex; flex-direction: column; gap: 5px;
+  position: relative; overflow: hidden;
+}
+.opt-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+  opacity: 0; transition: opacity 0.18s;
+}
+.opt-btn:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-2px); }
+.opt-btn:hover::before { opacity: 1; }
+.opt-btn.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+.opt-btn.selected::before { opacity: 1; }
+.opt-icon { font-size: 1.5rem; display: block; }
+.opt-label { font-size: 0.92rem; font-weight: 600; color: var(--white); }
+.opt-sub { font-size: 0.73rem; color: var(--gray); }
+
+/* DATES */
+.date-list { display: flex; flex-direction: column; gap: 0.55rem; }
+.date-btn {
+  background: var(--dark3); border: 2px solid rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 0.875rem 1rem;
+  cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+}
+.date-btn:hover { border-color: rgba(201,168,76,0.4); }
+.date-btn.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+.date-info { display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.date-main { font-size: 0.85rem; font-weight: 600; }
+.date-vs { font-size: 0.78rem; color: var(--gray); }
+.date-comp { font-size: 0.72rem; color: var(--gold); }
+.date-avail { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+.avail-low { background: rgba(243,156,18,0.15); color: #F39C12; }
+.avail-ok  { background: rgba(46,204,113,0.15); color: #2ECC71; }
+.avail-hot { background: rgba(231,76,60,0.15);  color: #E74C3C; }
+
+/* QTY */
+.qty-selector {
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  padding: 1.5rem; background: var(--dark3); border-radius: 14px; margin-bottom: 0.75rem;
+}
+.qty-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--dark2); border: 2px solid rgba(255,255,255,0.1);
+  color: var(--white); font-size: 1.4rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all 0.18s;
+}
+.qty-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.qty-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.qty-num { font-size: 3rem; font-weight: 900; color: var(--gold); letter-spacing: -2px; min-width: 60px; text-align: center; }
+.qty-hint { font-size: 0.78rem; color: var(--gray); text-align: center; }
+
+/* BUDGET */
+.budget-display { text-align: center; margin-bottom: 1.4rem; }
+.budget-amount { font-size: 3rem; font-weight: 900; color: var(--gold); letter-spacing: -2px; }
+.budget-label { font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
+.slider-wrap { position: relative; padding: 0 4px; margin-bottom: 0.5rem; }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: linear-gradient(to left, var(--gold) var(--pct, 10%), var(--dark3) var(--pct, 10%));
+  border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--gold); border: 3px solid var(--black);
+  box-shadow: 0 0 0 2px var(--gold); cursor: pointer; transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--gray); margin-top: 6px; }
+.budget-presets { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.preset-btn {
+  background: var(--dark3); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px; padding: 5px 14px; font-size: 0.78rem; color: var(--gray);
+  cursor: pointer; font-family: 'Heebo', sans-serif; transition: all 0.15s;
+}
+.preset-btn:hover, .preset-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+
+/* FORM */
+.form-group { margin-bottom: 0.875rem; }
+.form-label { display: block; font-size: 0.78rem; color: var(--gray); margin-bottom: 5px; font-weight: 500; }
+.form-input {
+  width: 100%; background: var(--dark3);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 11px 13px;
+  color: var(--white); font-family: 'Heebo', sans-serif;
+  font-size: 0.92rem; direction: rtl; transition: border-color 0.18s; outline: none;
+}
+.form-input:focus { border-color: rgba(201,168,76,0.5); }
+.form-input::placeholder { color: var(--gray); }
+
+.summary-box {
+  background: var(--dark3); border-radius: 12px;
+  padding: 1rem 1.1rem; margin-bottom: 1.1rem;
+  border: 1px solid rgba(201,168,76,0.1);
+}
+.summary-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 5px 0; font-size: 0.82rem;
+}
+.summary-row:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.05); }
+.summary-key { color: var(--gray); flex-shrink: 0; margin-left: 1rem; }
+.summary-val { font-weight: 600; color: var(--white); text-align: left; }
+.summary-val.gold { color: var(--gold); }
+
+/* ACTIONS */
+.step-actions { display: flex; gap: 0.75rem; margin-top: 1.6rem; align-items: center; }
+.btn-next {
+  flex: 1; background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #000; border: none; border-radius: 10px;
+  padding: 13px 20px; font-family: 'Heebo', sans-serif;
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-next:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.3); }
+.btn-next:disabled { opacity: 0.38; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-back {
+  background: transparent; border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 13px 16px;
+  color: var(--gray); font-family: 'Heebo', sans-serif;
+  font-size: 0.88rem; cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+.btn-back:hover { border-color: rgba(201,168,76,0.3); color: var(--white); }
+
+/* SUCCESS */
+.success-screen {
+  display: none; flex-direction: column; align-items: center;
+  text-align: center; padding: 2.5rem 2rem;
+  animation: stepIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+.success-screen.active { display: flex; }
+.success-ring {
+  width: 76px; height: 76px; border-radius: 50%;
+  background: rgba(46,204,113,0.1); border: 2px solid rgba(46,204,113,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.9rem; margin-bottom: 1.25rem;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.15s both;
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.success-title { font-size: 1.5rem; font-weight: 900; margin-bottom: 0.6rem; letter-spacing: -0.5px; }
+.success-sub { font-size: 0.875rem; color: var(--gray); line-height: 1.65; max-width: 360px; margin-bottom: 1.75rem; }
+.whatsapp-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: #25D366; color: #000;
+  border: none; border-radius: 12px; padding: 13px 26px;
+  font-family: 'Heebo', sans-serif; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; text-decoration: none; transition: all 0.2s; margin-bottom: 0.875rem;
+}
+.whatsapp-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,211,102,0.3); }
+.ref-code {
+  background: var(--dark3); border: 1px solid rgba(201,168,76,0.18);
+  border-radius: 8px; padding: 9px 16px; font-size: 0.78rem; color: var(--gray); margin-top: 0.75rem;
+}
+.ref-code span { color: var(--gold); font-weight: 700; font-size: 0.88rem; }
+
+/* TICKER */
+.ticker-strip {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(8,8,8,0.95); border-top: 1px solid rgba(201,168,76,0.1);
+  padding: 7px 0; overflow: hidden; z-index: 50;
+}
+.ticker-inner { display: flex; gap: 3rem; white-space: nowrap; animation: ticker 28s linear infinite; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; color: var(--gray); flex-shrink: 0; }
+.ticker-dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; }
+.ticker-price { color: var(--gold); font-weight: 600; }
+
+@media (max-width: 580px) {
+  .step { padding: 1.6rem; }
+  .options-grid { grid-template-columns: 1fr; }
+  .step-question { font-size: 1.25rem; }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">⚽</div>
+    <div class="logo-text">מדריד<span>טיקטס</span></div>
+  </div>
+  <a href="index.html" class="nav-back">← חזרה לאתר</a>
+</nav>
+
+<main>
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-steps">
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3">3</div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step-dot" id="dot-4">4</div>
+      <div class="step-line" id="line-4"></div>
+      <div class="step-dot" id="dot-5">5</div>
+      <div class="step-line" id="line-5"></div>
+      <div class="step-dot" id="dot-6">6</div>
+    </div>
+    <div class="progress-label">שלב <span id="step-label">1</span> מתוך 6</div>
+  </div>
+
+  <div class="wizard-card">
+
+    <!-- STEP 1: TEAM -->
+    <div class="step active" id="step-1">
+      <span class="step-emoji">⚽</span>
+      <div class="step-question">איזו קבוצה רוצה לראות?</div>
+      <div class="step-sub">בחר את הקבוצה שמעניינת אותך</div>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="selectOpt(this,'team','real','ריאל מדריד')">
+          <span class="opt-icon">👑</span>
+          <span class="opt-label">ריאל מדריד</span>
+          <span class="opt-sub">סנטיאגו ברנבאו</span>
+        </button>
+        <button class="opt-btn" onclick="selectOpt(this,'team','atletico','אתלטיקו מדריד')">
+          <span class="opt-icon">🔴⚪</span>
+          <span class="opt-label">אתלטיקו מדריד</span>
+          <span class="opt-sub">מטרופוליטנו</span>
+        </button>
+        <button class="opt-btn" onclick="selectOpt(this,'team','barcelona','ברצלונה')">
+          <span class="opt-icon">🔵🔴</span>
+          <span class="opt-label">ברצלונה</span>
+          <span class="opt-sub">קאמפ נואו</span>
+        </button>
+        <button class="opt-btn" onclick="selectOpt(this,'team','valencia','ולנסיה')">
+          <span class="opt-icon">🦇</span>
+          <span class="opt-label">ולנסיה</span>
+          <span class="opt-sub">מסטאיה</span>
+        </button>
+      </div>
+      <div class="step-actions">
+        <button class="btn-next" id="btn-1" disabled onclick="goTo(2)">בחר תאריך ←</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: DATE -->
+    <div class="step" id="step-2">
+      <span class="step-emoji">📅</span>
+      <div class="step-question">איזה משחק?</div>
+      <div class="step-sub">המשחקים הקרובים עם כרטיסים זמינים</div>
+      <div class="date-list" id="date-list"></div>
+      <div class="step-actions">
+        <button class="btn-back" onclick="goTo(1)">← חזור</button>
+        <button class="btn-next" id="btn-2" disabled onclick="goTo(3)">המשך ←</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: QTY -->
+    <div class="step" id="step-3">
+      <span class="step-emoji">🎟️</span>
+      <div class="step-question">כמה כרטיסים?</div>
+      <div class="step-sub">בחר את מספר הכרטיסים שאתה צריך</div>
+      <div class="qty-selector">
+        <button class="qty-btn" id="qty-minus" onclick="changeQty(-1)">−</button>
+        <div class="qty-num" id="qty-display">2</div>
+        <button class="qty-btn" id="qty-plus" onclick="changeQty(1)">+</button>
+      </div>
+      <div class="qty-hint">ניתן להזמין עד 8 כרטיסים בהזמנה אחת</div>
+      <div class="step-actions">
+        <button class="btn-back" onclick="goTo(2)">← חזור</button>
+        <button class="btn-next" onclick="goTo(4)">המשך ←</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: BUDGET -->
+    <div class="step" id="step-4">
+      <span class="step-emoji">💰</span>
+      <div class="step-question">מה התקציב שלך לכרטיס?</div>
+      <div class="step-sub">המחיר המקסימלי לכרטיס בודד</div>
+      <div class="budget-display">
+        <div class="budget-amount" id="budget-display">€250</div>
+        <div class="budget-label">לכרטיס אחד</div>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="budget-slider" min="100" max="1500" value="250" step="25" oninput="updateBudget(this.value)">
+        <div class="slider-labels"><span>€100</span><span>€500</span><span>€1,000</span><span>€1,500</span></div>
+      </div>
+      <div class="budget-presets">
+        <button class="preset-btn" onclick="setBudget(150)">€150</button>
+        <button class="preset-btn active" onclick="setBudget(250)">€250</button>
+        <button class="preset-btn" onclick="setBudget(400)">€400</button>
+        <button class="preset-btn" onclick="setBudget(600)">€600</button>
+        <button class="preset-btn" onclick="setBudget(1000)">€1,000</button>
+      </div>
+      <div class="step-actions">
+        <button class="btn-back" onclick="goTo(3)">← חזור</button>
+        <button class="btn-next" onclick="goTo(5)">המשך ←</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: SEAT -->
+    <div class="step" id="step-5">
+      <span class="step-emoji">🏟️</span>
+      <div class="step-question">איפה אתה רוצה לשבת?</div>
+      <div class="step-sub">העדפת אזור — ננסה למצוא לפי הבקשה שלך</div>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="selectOpt(this,'seat','any','לא משנה')">
+          <span class="opt-icon">🎯</span>
+          <span class="opt-label">לא משנה</span>
+          <span class="opt-sub">הכי טוב לפי מחיר</span>
+        </button>
+        <button class="opt-btn" onclick="selectOpt(this,'seat','low','טיר תחתון')">
+          <span class="opt-icon">⬇️</span>
+          <span class="opt-label">טיר תחתון</span>
+          <span class="opt-sub">קרוב למגרש</span>
+        </button>
+        <button class="opt-btn" onclick="selectOpt(this,'seat','mid','טיר אמצעי')">
+          <span class="opt-icon">↔️</span>
+          <span class="opt-label">טיר אמצעי</span>
+          <span class="opt-sub">פנורמה טובה</span>
+        </button>
+        <button class="opt-btn" onclick="selectOpt(this,'seat','vip','VIP / Palco')">
+          <span class="opt-icon">⭐</span>
+          <span class="opt-label">VIP / Palco</span>
+          <span class="opt-sub">חוויה פרימיום</span>
+        </button>
+      </div>
+      <div class="step-actions">
+        <button class="btn-back" onclick="goTo(4)">← חזור</button>
+        <button class="btn-next" id="btn-5" disabled onclick="goTo(6)">המשך ←</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: CONTACT -->
+    <div class="step" id="step-6">
+      <span class="step-emoji">📋</span>
+      <div class="step-question">פרטים אחרונים</div>
+      <div class="step-sub">ניצור איתך קשר תוך שעה עם הצעת מחיר</div>
+      <div class="summary-box" id="order-summary"></div>
+      <div class="form-group">
+        <label class="form-label">שם מלא *</label>
+        <input class="form-input" id="inp-name" type="text" placeholder="ישראל ישראלי" oninput="validateForm()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">טלפון / וואטסאפ *</label>
+        <input class="form-input" id="inp-phone" type="tel" placeholder="+972 50 000 0000" oninput="validateForm()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">אימייל *</label>
+        <input class="form-input" id="inp-email" type="email" placeholder="you@example.com" oninput="validateForm()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">הערות (אופציונלי)</label>
+        <input class="form-input" id="inp-notes" type="text" placeholder="ישיבה צמודה, נגישות גלגלי...">
+      </div>
+      <div class="step-actions">
+        <button class="btn-back" onclick="goTo(5)">← חזור</button>
+        <button class="btn-next" id="btn-submit" disabled onclick="submitOrder()">שלח בקשה ✓</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="success">
+      <div class="success-ring">✓</div>
+      <div class="success-title">הבקשה התקבלה! 🎉</div>
+      <div class="success-sub">
+        ניצור איתך קשר בוואטסאפ תוך שעה עם הצעת מחיר מדויקת ופרטי תשלום.
+        <br><br>אפשר גם ליצור קשר ישירות:
+      </div>
+      <a class="whatsapp-btn" id="wa-btn" href="#" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        שוחח איתנו בוואטסאפ
+      </a>
+      <div class="ref-code">מספר הזמנה: <span id="ref-num"></span></div>
+    </div>
+
+  </div><!-- /wizard-card -->
+</main>
+
+<!-- TICKER -->
+<div class="ticker-strip">
+  <div class="ticker-inner">
+    <div class="ticker-item"><div class="ticker-dot"></div>ריאל מדריד vs ברצלונה · 29 מרץ · <span class="ticker-price">€296+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>ריאל מדריד vs מנצ׳סטר סיטי · CL · <span class="ticker-price">€413+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>אתלטיקו מדריד vs סביליה · <span class="ticker-price">€167+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>דרבי מדריד · 3 מאי · <span class="ticker-price">€325+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>ברצלונה vs PSG · CL · <span class="ticker-price">€380+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>ריאל מדריד vs ברצלונה · 29 מרץ · <span class="ticker-price">€296+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>ריאל מדריד vs מנצ׳סטר סיטי · CL · <span class="ticker-price">€413+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>אתלטיקו מדריד vs סביליה · <span class="ticker-price">€167+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>דרבי מדריד · 3 מאי · <span class="ticker-price">€325+</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>ברצלונה vs PSG · CL · <span class="ticker-price">€380+</span></div>
+  </div>
+</div>
+
+<script>
+const state = { team:null, teamName:null, matchId:null, matchName:null, matchComp:null, matchDate:null, qty:2, budget:250, seat:null, seatName:null };
+let currentStep = 1;
+
+const MATCHES = {
+  real: [
+    { id:'r1', date:'יום א׳, 29 מרץ 2026', time:'21:00', vs:'ריאל מדריד vs ברצלונה', comp:'לה ליגה — ל"א קלאסיקו', avail:'hot', lbl:'כמעט אזל' },
+    { id:'r2', date:'רביעי, 8 אפריל 2026', time:'21:00', vs:'ריאל מדריד vs מנצ׳סטר סיטי', comp:'ליגת האלופות — רבע גמר', avail:'low', lbl:'מעט זמין' },
+    { id:'r3', date:'ראשון, 19 אפריל 2026', time:'19:00', vs:'ריאל מדריד vs ספורטינג חיחון', comp:'לה ליגה', avail:'ok', lbl:'זמין' },
+    { id:'r4', date:'ראשון, 3 מאי 2026', time:'21:00', vs:'ריאל מדריד vs אתלטיקו מדריד', comp:'דרבי מדריד — לה ליגה', avail:'hot', lbl:'כמעט אזל' },
+  ],
+  atletico: [
+    { id:'a1', date:'שבת, 14 אפריל 2026', time:'20:00', vs:'אתלטיקו מדריד vs סביליה', comp:'לה ליגה', avail:'ok', lbl:'זמין' },
+    { id:'a2', date:'שלישי, 22 אפריל 2026', time:'21:00', vs:'אתלטיקו מדריד vs דורטמונד', comp:'ליגת האלופות', avail:'low', lbl:'מעט זמין' },
+    { id:'a3', date:'שבת, 10 מאי 2026', time:'18:00', vs:'אתלטיקו מדריד vs רייאו ויאקאנו', comp:'לה ליגה', avail:'ok', lbl:'זמין' },
+  ],
+  barcelona: [
+    { id:'b1', date:'שבת, 4 אפריל 2026', time:'21:00', vs:'ברצלונה vs ריאל מדריד', comp:'לה ליגה — ל"א קלאסיקו', avail:'hot', lbl:'כמעט אזל' },
+    { id:'b2', date:'רביעי, 9 אפריל 2026', time:'21:00', vs:'ברצלונה vs PSG', comp:'ליגת האלופות — רבע גמר', avail:'low', lbl:'מעט זמין' },
+    { id:'b3', date:'שבת, 2 מאי 2026', time:'20:00', vs:'ברצלונה vs ויאריאל', comp:'לה ליגה', avail:'ok', lbl:'זמין' },
+  ],
+  valencia: [
+    { id:'v1', date:'שבת, 18 אפריל 2026', time:'18:00', vs:'ולנסיה vs אתלטיק בילבאו', comp:'לה ליגה', avail:'ok', lbl:'זמין' },
+    { id:'v2', date:'שבת, 9 מאי 2026', time:'20:00', vs:'ולנסיה vs ריאל מדריד', comp:'לה ליגה', avail:'low', lbl:'מעט זמין' },
+  ],
+};
+
+function goTo(n) {
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  currentStep = n;
+  document.getElementById(`step-${n}`).classList.add('active');
+  updateProgress(n);
+  if (n === 6) buildSummary();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateProgress(n) {
+  for (let i = 1; i <= 6; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.classList.remove('active','done');
+    if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; }
+    else if (i === n) { dot.classList.add('active'); dot.textContent = i; }
+    else { dot.textContent = i; }
+    if (i < 6) document.getElementById(`line-${i}`).classList.toggle('done', i < n);
+  }
+  document.getElementById('step-label').textContent = n;
+}
+
+function selectOpt(btn, field, val, label) {
+  const parent = btn.closest('.step');
+  parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state[field] = val;
+  state[field + 'Name'] = label;
+  if (field === 'team') { document.getElementById('btn-1').disabled = false; buildDateList(); }
+  if (field === 'seat') document.getElementById('btn-5').disabled = false;
+}
+
+function buildDateList() {
+  const games = MATCHES[state.team] || [];
+  document.getElementById('date-list').innerHTML = games.map(g => `
+    <button class="date-btn" onclick="selectDate('${g.id}','${g.vs}','${g.comp}','${g.date} · ${g.time}', this)">
+      <div class="date-info">
+        <div class="date-main">${g.date} · ${g.time}</div>
+        <div class="date-vs">${g.vs}</div>
+        <div class="date-comp">${g.comp}</div>
+      </div>
+      <div class="date-avail avail-${g.avail}">${g.lbl}</div>
+    </button>`).join('');
+}
+
+function selectDate(id, vs, comp, dateStr, btn) {
+  document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.matchId = id; state.matchName = vs; state.matchComp = comp; state.matchDate = dateStr;
+  document.getElementById('btn-2').disabled = false;
+}
+
+function changeQty(d) {
+  state.qty = Math.max(1, Math.min(8, state.qty + d));
+  document.getElementById('qty-display').textContent = state.qty;
+  document.getElementById('qty-minus').disabled = state.qty <= 1;
+  document.getElementById('qty-plus').disabled  = state.qty >= 8;
+}
+
+function updateBudget(v) {
+  state.budget = parseInt(v);
+  document.getElementById('budget-display').textContent = `€${state.budget.toLocaleString()}`;
+  const pct = ((v - 100) / 1400 * 100).toFixed(1) + '%';
+  document.getElementById('budget-slider').style.setProperty('--pct', pct);
+  document.querySelectorAll('.preset-btn').forEach(b =>
+    b.classList.toggle('active', parseInt(b.textContent.replace(/[€,]/g,'')) === state.budget));
+}
+
+function setBudget(v) { state.budget = v; document.getElementById('budget-slider').value = v; updateBudget(v); }
+
+function buildSummary() {
+  const ourPrice = Math.round(state.budget * 1.30);
+  const ourTotal = ourPrice * state.qty;
+  document.getElementById('order-summary').innerHTML = `
+    <div class="summary-row"><span class="summary-key">קבוצה</span><span class="summary-val">${state.teamName}</span></div>
+    <div class="summary-row"><span class="summary-key">משחק</span><span class="summary-val">${state.matchName}</span></div>
+    <div class="summary-row"><span class="summary-key">תאריך</span><span class="summary-val">${state.matchDate}</span></div>
+    <div class="summary-row"><span class="summary-key">כרטיסים</span><span class="summary-val">${state.qty} כרטיסים</span></div>
+    <div class="summary-row"><span class="summary-key">תקציב</span><span class="summary-val">€${state.budget} לכרטיס</span></div>
+    <div class="summary-row"><span class="summary-key">ישיבה</span><span class="summary-val">${state.seatName}</span></div>
+    <div class="summary-row"><span class="summary-key">מחיר שלנו (משוער)</span><span class="summary-val gold">~€${ourPrice}/כרטיס · €${ourTotal.toLocaleString()} סה"כ</span></div>`;
+}
+
+function validateForm() {
+  const ok = document.getElementById('inp-name').value.trim().length > 1
+    && document.getElementById('inp-phone').value.trim().length > 6
+    && document.getElementById('inp-email').value.includes('@');
+  document.getElementById('btn-submit').disabled = !ok;
+}
+
+function submitOrder() {
+  const name  = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const notes = document.getElementById('inp-notes').value.trim();
+  const ref   = 'MT-' + Math.random().toString(36).substring(2,7).toUpperCase();
+  const ourPrice = Math.round(state.budget * 1.30);
+
+  document.getElementById('step-6').classList.remove('active');
+  document.getElementById('progress-wrap').style.opacity = '0';
+  document.getElementById('success').classList.add('active');
+  document.getElementById('ref-num').textContent = ref;
+
+  const msg = encodeURIComponent(
+    `🎟️ בקשה חדשה | ${ref}\n\n` +
+    `👤 ${name}\n📱 ${phone}\n📧 ${email}\n\n` +
+    `⚽ ${state.teamName}\n🏟️ ${state.matchName}\n📅 ${state.matchDate}\n` +
+    `🎟️ ${state.qty} כרטיסים\n💰 תקציב: €${state.budget}/כרטיס\n💺 ${state.seatName}\n` +
+    `💵 מחיר שלנו: ~€${ourPrice}/כרטיס\n` +
+    (notes ? `📝 ${notes}` : '')
+  );
+  document.getElementById('wa-btn').href = `https://wa.me/34600000000?text=${msg}`;
+}
+
+// init
+updateBudget(250);
+changeQty(0);
+</script>
+</body>
+</html>

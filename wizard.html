@@ -140,8 +140,8 @@ main {
 .date-btn:hover { border-color: rgba(201,168,76,0.4); }
 .date-btn.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); }
 .date-info { display: flex; flex-direction: column; gap: 2px; text-align: right; }
-.date-main { font-size: 0.85rem; font-weight: 600; }
-.date-vs { font-size: 0.78rem; color: var(--gray); }
+.date-main { font-size: 0.85rem; font-weight: 600; color: var(--white); }
+.date-vs { font-size: 0.78rem; color: #C8C4BC; }
 .date-comp { font-size: 0.72rem; color: var(--gold); }
 .date-avail { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
 .avail-low { background: rgba(243,156,18,0.15); color: #F39C12; }
@@ -312,10 +312,8 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
       <div class="step-dot" id="dot-4">4</div>
       <div class="step-line" id="line-4"></div>
       <div class="step-dot" id="dot-5">5</div>
-      <div class="step-line" id="line-5"></div>
-      <div class="step-dot" id="dot-6">6</div>
     </div>
-    <div class="progress-label">שלב <span id="step-label">1</span> מתוך 6</div>
+    <div class="progress-label">שלב <span id="step-label">1</span> מתוך 5</div>
   </div>
 
   <div class="wizard-card">
@@ -381,11 +379,12 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
       </div>
     </div>
 
+
     <!-- STEP 4: BUDGET -->
     <div class="step" id="step-4">
       <span class="step-emoji">💰</span>
       <div class="step-question">מה התקציב שלך לכרטיס?</div>
-      <div class="step-sub">המחיר המקסימלי לכרטיס בודד</div>
+      <div class="step-sub">המחיר המקסימלי לכרטיס בודד — ננסה למצוא הכי טוב בטווח הזה</div>
       <div class="budget-display">
         <div class="budget-amount" id="budget-display">€250</div>
         <div class="budget-label">לכרטיס אחד</div>
@@ -407,41 +406,8 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
       </div>
     </div>
 
-    <!-- STEP 5: SEAT -->
+    <!-- STEP 5: CONTACT -->
     <div class="step" id="step-5">
-      <span class="step-emoji">🏟️</span>
-      <div class="step-question">איפה אתה רוצה לשבת?</div>
-      <div class="step-sub">העדפת אזור — ננסה למצוא לפי הבקשה שלך</div>
-      <div class="options-grid">
-        <button class="opt-btn" onclick="selectOpt(this,'seat','any','לא משנה')">
-          <span class="opt-icon">🎯</span>
-          <span class="opt-label">לא משנה</span>
-          <span class="opt-sub">הכי טוב לפי מחיר</span>
-        </button>
-        <button class="opt-btn" onclick="selectOpt(this,'seat','low','טיר תחתון')">
-          <span class="opt-icon">⬇️</span>
-          <span class="opt-label">טיר תחתון</span>
-          <span class="opt-sub">קרוב למגרש</span>
-        </button>
-        <button class="opt-btn" onclick="selectOpt(this,'seat','mid','טיר אמצעי')">
-          <span class="opt-icon">↔️</span>
-          <span class="opt-label">טיר אמצעי</span>
-          <span class="opt-sub">פנורמה טובה</span>
-        </button>
-        <button class="opt-btn" onclick="selectOpt(this,'seat','vip','VIP / Palco')">
-          <span class="opt-icon">⭐</span>
-          <span class="opt-label">VIP / Palco</span>
-          <span class="opt-sub">חוויה פרימיום</span>
-        </button>
-      </div>
-      <div class="step-actions">
-        <button class="btn-back" onclick="goTo(4)">← חזור</button>
-        <button class="btn-next" id="btn-5" disabled onclick="goTo(6)">המשך ←</button>
-      </div>
-    </div>
-
-    <!-- STEP 6: CONTACT -->
-    <div class="step" id="step-6">
       <span class="step-emoji">📋</span>
       <div class="step-question">פרטים אחרונים</div>
       <div class="step-sub">ניצור איתך קשר תוך שעה עם הצעת מחיר</div>
@@ -463,7 +429,7 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
         <input class="form-input" id="inp-notes" type="text" placeholder="ישיבה צמודה, נגישות גלגלי...">
       </div>
       <div class="step-actions">
-        <button class="btn-back" onclick="goTo(5)">← חזור</button>
+        <button class="btn-back" onclick="goTo(4)">← חזור</button>
         <button class="btn-next" id="btn-submit" disabled onclick="submitOrder()">שלח בקשה ✓</button>
       </div>
     </div>
@@ -534,18 +500,18 @@ function goTo(n) {
   currentStep = n;
   document.getElementById(`step-${n}`).classList.add('active');
   updateProgress(n);
-  if (n === 6) buildSummary();
+  if (n === 5) buildSummary();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function updateProgress(n) {
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 5; i++) {
     const dot = document.getElementById(`dot-${i}`);
     dot.classList.remove('active','done');
     if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; }
     else if (i === n) { dot.classList.add('active'); dot.textContent = i; }
     else { dot.textContent = i; }
-    if (i < 6) document.getElementById(`line-${i}`).classList.toggle('done', i < n);
+    if (i < 5) document.getElementById(`line-${i}`).classList.toggle('done', i < n);
   }
   document.getElementById('step-label').textContent = n;
 }
@@ -599,7 +565,7 @@ function updateBudget(v) {
 function setBudget(v) { state.budget = v; document.getElementById('budget-slider').value = v; updateBudget(v); }
 
 function buildSummary() {
-  const ourPrice = Math.round(state.budget * 1.30);
+  const ourPrice = Math.round(state.budget * 1.40);
   const ourTotal = ourPrice * state.qty;
   document.getElementById('order-summary').innerHTML = `
     <div class="summary-row"><span class="summary-key">קבוצה</span><span class="summary-val">${state.teamName}</span></div>
@@ -607,7 +573,6 @@ function buildSummary() {
     <div class="summary-row"><span class="summary-key">תאריך</span><span class="summary-val">${state.matchDate}</span></div>
     <div class="summary-row"><span class="summary-key">כרטיסים</span><span class="summary-val">${state.qty} כרטיסים</span></div>
     <div class="summary-row"><span class="summary-key">תקציב</span><span class="summary-val">€${state.budget} לכרטיס</span></div>
-    <div class="summary-row"><span class="summary-key">ישיבה</span><span class="summary-val">${state.seatName}</span></div>
     <div class="summary-row"><span class="summary-key">מחיר שלנו (משוער)</span><span class="summary-val gold">~€${ourPrice}/כרטיס · €${ourTotal.toLocaleString()} סה"כ</span></div>`;
 }
 
@@ -624,7 +589,7 @@ function submitOrder() {
   const email = document.getElementById('inp-email').value.trim();
   const notes = document.getElementById('inp-notes').value.trim();
   const ref   = 'MT-' + Math.random().toString(36).substring(2,7).toUpperCase();
-  const ourPrice = Math.round(state.budget * 1.30);
+  const ourPrice = Math.round(state.budget * 1.40);
 
   document.getElementById('step-6').classList.remove('active');
   document.getElementById('progress-wrap').style.opacity = '0';
@@ -635,7 +600,7 @@ function submitOrder() {
     `🎟️ בקשה חדשה | ${ref}\n\n` +
     `👤 ${name}\n📱 ${phone}\n📧 ${email}\n\n` +
     `⚽ ${state.teamName}\n🏟️ ${state.matchName}\n📅 ${state.matchDate}\n` +
-    `🎟️ ${state.qty} כרטיסים\n💰 תקציב: €${state.budget}/כרטיס\n💺 ${state.seatName}\n` +
+    `🎟️ ${state.qty} כרטיסים\n💰 תקציב: €${state.budget}/כרטיס\n` +
     `💵 מחיר שלנו: ~€${ourPrice}/כרטיס\n` +
     (notes ? `📝 ${notes}` : '')
   );

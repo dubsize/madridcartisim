@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כדורגל מדריד - כרטיסים בעברית</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dark: #9B7A2E;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #242424;
+    --white: #F5F0E8;
+    --gray: #888880;
+    --green: #2ECC71;
+    --red: #E74C3C;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    direction: rtl;
+    overflow-x: hidden;
+  }
+
+  /* ===== NOISE TEXTURE OVERLAY ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--gold);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--black) !important;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    font-size: 0.875rem;
+    transition: opacity 0.2s !important;
+  }
+
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 100px 4rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,168,76,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 70% 70% at 60% 40%, black 0%, transparent 100%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    color: var(--gold-light);
+    margin-bottom: 2rem;
+    animation: fadeInDown 0.6s ease forwards;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.7s ease 0.1s both;
+  }
+
+  .hero h1 .line-gold {
+    display: block;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--gray);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+    font-weight: 300;
+    animation: fadeInUp 0.7s ease 0.2s both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.7s ease 0.3s both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: var(--black);
+    border: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.35);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover {
+    border-color: rgba(201,168,76,0.4);
+    color: var(--gold-light);
+  }
+
+  .hero-visual {
+    position: absolute;
+    left: 4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: fadeIn 1s ease 0.4s both;
+  }
+
+  /* ===== STADIUM MAP ===== */
+  .stadium-container {
+    width: 480px;
+    height: 450px;
+    position: relative;
+    filter: drop-shadow(0 20px 60px rgba(0,0,0,0.7));
+  }
+  .stadium-svg { width: 100%; height: 100%; }
+  .stadium-map-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .sblock {
+    cursor: pointer;
+    transition: all 0.12s;
+    stroke: rgba(0,0,0,0.35);
+    stroke-width: 0.8;
+  }
+  .sblock:hover { filter: brightness(1.3); stroke: rgba(255,255,255,0.5); stroke-width: 1.2; }
+  .sblock.sel { filter: brightness(1.5) drop-shadow(0 0 5px rgba(201,168,76,0.9)); stroke: #E8C97A; stroke-width: 1.5; }
+  .z-upper { fill: #5BA85B; }
+  .z-mid   { fill: #4A9E4A; }
+  .z-lower { fill: #3A8E3A; }
+  .z-vip   { fill: #C9A84C; }
+  .z-palco { fill: #E8C97A; }
+  .z-field { fill: #2D7A2D; }
+  .blk-label {
+    font-family: 'Heebo', sans-serif;
+    font-size: 5.5px;
+    fill: rgba(255,255,255,0.85);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+    font-weight: 600;
+  }
+  .blk-price {
+    font-family: 'Heebo', sans-serif;
+    font-size: 5px;
+    fill: rgba(255,255,255,0.7);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+  }
+  /* tooltip */
+  .stt {
+    position: absolute;
+    background: #111;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: var(--white);
+    pointer-events: none;
+    z-index: 200;
+    white-space: nowrap;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  }
+  .stt strong { color: var(--gold); display: block; margin-bottom: 2px; }
+
+  /* ===== STATS STRIP ===== */
+  .stats-strip {
+    background: var(--dark2);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding: 2rem 4rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .stat-item { }
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -1px;
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  /* ===== MATCHES SECTION ===== */
+  section {
+    padding: 5rem 4rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  .section-title span { color: var(--gold); }
+
+  .section-link {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 0.875rem;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .section-link:hover { opacity: 1; }
+
+  .matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .match-card {
+    background: var(--dark2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .match-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .match-card:hover {
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .match-card:hover::before { opacity: 1; }
+
+  .match-card-header {
+    padding: 1rem 1.25rem 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .competition-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold-light);
+    background: rgba(201,168,76,0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .match-date {
+    font-size: 0.78rem;
+    color: var(--gray);
+  }
+
+  .match-card-body {
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .team-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    background: var(--dark3);
+    border: 2px solid rgba(255,255,255,0.08);
+  }
+
+  .team-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .vs-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .vs-text {
+    font-size: 0.7rem;
+    color: var(--gray);
+    font-weight: 300;
+  }
+
+  .kick-off {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .match-card-footer {
+    padding: 0.875rem 1.25rem;
+    background: rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .price-from {
+    font-size: 0.72rem;
+    color: var(--gray);
+  }
+
+  .price-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .price-currency {
+    font-size: 0.75rem;
+    color: var(--gold-dark);
+  }
+
+  .availability {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+  }
+
+  .avail-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .avail-green { background: var(--green); }
+  .avail-orange { background: #F39C12; }
+  .avail-red { background: var(--red); }
+
+  /* ===== SEAT SELECTOR ===== */
+  .seat-section {
+    background: var(--dark2);
+    border-radius: 16px;
+    padding: 3rem;
+    border: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .seat-section-inner {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .stadium-map-large {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .legend-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 10px 14px;
+    background: var(--dark3);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .legend-item:hover, .legend-item.active {
+    border-color: rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+
+  .legend-zone { font-size: 0.875rem; font-weight: 500; }
+  .legend-price { font-size: 0.875rem; color: var(--gold); font-weight: 600; }
+
+  /* ===== TRUST SECTION ===== */
+  .trust-section {
+    background: linear-gradient(135deg, rgba(201,168,76,0.05), rgba(201,168,76,0.02));
+    border-radius: 16px;
+    padding: 4rem;
+    border: 1px solid rgba(201,168,76,0.1);
+    text-align: center;
+  }
+
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .trust-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .trust-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+  }
+
+  .trust-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .trust-desc {
+    font-size: 0.85rem;
+    color: var(--gray);
+    line-height: 1.6;
+    max-width: 200px;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    padding: 2rem;
+    position: relative;
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: none;
+    border: none;
+    color: var(--gray);
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--dark3); color: var(--white); }
+
+  .modal-match {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-teams {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-info {
+    font-size: 0.85rem;
+    color: var(--gray);
+  }
+
+  .qty-selector {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--dark3);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    justify-content: space-between;
+  }
+
+  .qty-label { font-size: 0.9rem; }
+
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .qty-btn {
+    width: 32px;
+    height: 32px;
+    background: var(--dark2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: var(--white);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .qty-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .qty-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .price-breakdown {
+    background: var(--dark3);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+    color: var(--gray);
+  }
+
+  .price-row:last-child {
+    margin-bottom: 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .price-row span:last-child { color: var(--gold); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 3rem 4rem 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 2rem;
+  }
+
+  .footer-brand p {
+    font-size: 0.875rem;
+    color: var(--gray);
+    line-height: 1.7;
+    margin-top: 1rem;
+    max-width: 260px;
+  }
+
+  .footer-col h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gray);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-col a {
+    color: rgba(245,240,232,0.6);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--gold-light); }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--gray);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .hero { flex-direction: column; padding: 100px 1.5rem 3rem; }
+    .hero-visual { display: none; }
+    section { padding: 3rem 1.5rem; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); padding: 2rem 1.5rem; }
+    .matches-grid { grid-template-columns: 1fr; }
+    .seat-section-inner { grid-template-columns: 1fr; }
+    .trust-grid { grid-template-columns: 1fr; }
+    footer { padding: 2rem 1.5rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">⚽</div>
+    <div class="logo-text">מדריד<span>טיקטס</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#matches">משחקים</a></li>
+    <li><a href="#seats">בחירת מושב</a></li>
+    <li><a href="#trust">למה אנחנו?</a></li>
+    <li><a href="#contact" class="nav-cta">צור קשר</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      כרטיסים זמינים לעונה 2025/26
+    </div>
+    <h1>
+      כרטיסים<br>
+      <span class="line-gold">למדריד</span>
+      בעברית
+    </h1>
+    <p>
+      קנה כרטיסים למשחקי ריאל מדריד ואתלטיקו מדריד בקלות, בבטחה, ובשפת האם שלך. 
+      תמיכה בעברית, תשלום בשקלים, אחריות מלאה.
+    </p>
+    <div class="hero-actions">
+      <a href="#matches" class="btn-primary">צפה במשחקים</a>
+      <a href="#trust" class="btn-secondary">איך זה עובד?</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="stadium-container">
+      <svg class="stadium-svg" id="hero-stadium" viewBox="0 0 460 430" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="softglow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="drop"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="rgba(0,0,0,0.6)"/></filter>
+          <linearGradient id="pitchGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2E7D32"/>
+            <stop offset="50%" stop-color="#388E3C"/>
+            <stop offset="100%" stop-color="#1B5E20"/>
+          </linearGradient>
+          <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2A2A2A"/>
+            <stop offset="100%" stop-color="#1A1A1A"/>
+          </linearGradient>
+          <linearGradient id="standGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3A3A3A"/>
+            <stop offset="100%" stop-color="#252525"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#E8C97A"/>
+            <stop offset="100%" stop-color="#9B7A2E"/>
+          </linearGradient>
+          <radialGradient id="pitchGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(56,142,60,0.4)"/>
+            <stop offset="100%" stop-color="rgba(56,142,60,0)"/>
+          </radialGradient>
+          <clipPath id="oval"><ellipse cx="230" cy="215" rx="215" ry="200"/></clipPath>
+        </defs>
+
+        <!-- === AMBIENT GLOW BEHIND STADIUM === -->
+        <ellipse cx="230" cy="230" rx="190" ry="175" fill="rgba(201,168,76,0.04)" filter="url(#softglow)"/>
+
+        <!-- === OUTER RING / FACADE === -->
+        <ellipse cx="230" cy="215" rx="215" ry="200" fill="#111" stroke="rgba(201,168,76,0.12)" stroke-width="1.5"/>
+
+        <!-- === ROOF STRUCTURE (outermost) === -->
+        <ellipse cx="230" cy="215" rx="212" ry="197" fill="none" stroke="rgba(201,168,76,0.18)" stroke-width="6"/>
+        <ellipse cx="230" cy="215" rx="207" ry="192" fill="url(#roofGrad)" opacity="0.6"/>
+
+        <!-- === ROOF PANELS (segmented) === -->
+        <!-- Top arc panels -->
+        <path d="M 105,60 Q 230,15 355,60 Q 355,50 230,5 Z" fill="#2A2A2A" stroke="rgba(201,168,76,0.1)" stroke-width="0.5"/>
+        <!-- Bottom arc panels -->
+        <path d="M 105,370 Q 230,415 355,370 Q 355,380 230,425 Z" fill="#2A2A2A" stroke="rgba(201,168,76,0.1)" stroke-width="0.5"/>
+        <!-- Left panels -->
+        <path d="M 18,120 Q 10,215 18,310 Q 28,215 18,120 Z" fill="#252525" stroke="rgba(201,168,76,0.08)" stroke-width="0.5"/>
+        <!-- Right panels -->
+        <path d="M 442,120 Q 450,215 442,310 Q 432,215 442,120 Z" fill="#252525" stroke="rgba(201,168,76,0.08)" stroke-width="0.5"/>
+
+        <!-- === ROOF TRUSS LINES === -->
+        <g stroke="rgba(201,168,76,0.15)" stroke-width="0.8" fill="none">
+          <line x1="230" y1="18" x2="230" y2="108"/>
+          <line x1="230" y1="412" x2="230" y2="322"/>
+          <line x1="20" y1="215" x2="108" y2="215"/>
+          <line x1="440" y1="215" x2="352" y2="215"/>
+          <line x1="68" y1="72" x2="138" y2="128"/>
+          <line x1="392" y1="72" x2="322" y2="128"/>
+          <line x1="68" y1="358" x2="138" y2="302"/>
+          <line x1="392" y1="358" x2="322" y2="302"/>
+        </g>
+
+        <!-- === UPPER TIER === -->
+        <ellipse cx="230" cy="215" rx="200" ry="185" fill="#1E1E1E"/>
+        <ellipse cx="230" cy="215" rx="200" ry="185" fill="none" stroke="rgba(80,130,80,0.3)" stroke-width="12"/>
+
+        <!-- === STANDS UPPER (colored seats) === -->
+        <!-- Top stand -->
+        <path d="M 90,48 Q 230,18 370,48 Q 370,72 230,58 Q 90,72 90,48 Z" fill="#3A6B3A" opacity="0.8"/>
+        <!-- Bottom stand -->
+        <path d="M 90,382 Q 230,412 370,382 Q 370,358 230,372 Q 90,358 90,382 Z" fill="#3A6B3A" opacity="0.8"/>
+        <!-- Left stand -->
+        <path d="M 22,108 Q 18,215 22,322 Q 44,215 22,108 Z" fill="#3A6B3A" opacity="0.8"/>
+        <!-- Right stand -->
+        <path d="M 438,108 Q 442,215 438,322 Q 416,215 438,108 Z" fill="#3A6B3A" opacity="0.8"/>
+
+        <!-- === MIDDLE TIER === -->
+        <ellipse cx="230" cy="215" rx="168" ry="155" fill="#1A1A1A"/>
+        <ellipse cx="230" cy="215" rx="168" ry="155" fill="none" stroke="rgba(90,140,90,0.4)" stroke-width="10"/>
+
+        <!-- === STANDS MIDDLE === -->
+        <path d="M 112,82 Q 230,55 348,82 Q 348,102 230,90 Q 112,102 112,82 Z" fill="#4A7A4A" opacity="0.85"/>
+        <path d="M 112,348 Q 230,375 348,348 Q 348,328 230,340 Q 112,328 112,348 Z" fill="#4A7A4A" opacity="0.85"/>
+        <path d="M 45,122 Q 40,215 45,308 Q 66,215 45,122 Z" fill="#4A7A4A" opacity="0.85"/>
+        <path d="M 415,122 Q 420,215 415,308 Q 394,215 415,122 Z" fill="#4A7A4A" opacity="0.85"/>
+
+        <!-- === VIP / PALCO BAND === -->
+        <!-- Top VIP band -->
+        <path d="M 158,98 Q 230,80 302,98 Q 302,110 230,102 Q 158,110 158,98 Z" fill="url(#goldGrad)" opacity="0.9"/>
+        <!-- Bottom VIP band -->
+        <path d="M 158,332 Q 230,350 302,332 Q 302,320 230,328 Q 158,320 158,332 Z" fill="url(#goldGrad)" opacity="0.9"/>
+
+        <!-- === LOWER TIER === -->
+        <ellipse cx="230" cy="215" rx="132" ry="120" fill="#161616"/>
+        <ellipse cx="230" cy="215" rx="132" ry="120" fill="none" stroke="rgba(100,160,100,0.35)" stroke-width="8"/>
+
+        <!-- === STANDS LOWER === -->
+        <path d="M 140,118 Q 230,100 320,118 Q 320,132 230,124 Q 140,132 140,118 Z" fill="#5A8A5A" opacity="0.9"/>
+        <path d="M 140,312 Q 230,330 320,312 Q 320,298 230,306 Q 140,298 140,312 Z" fill="#5A8A5A" opacity="0.9"/>
+        <path d="M 100,148 Q 97,215 100,282 Q 116,215 100,148 Z" fill="#5A8A5A" opacity="0.9"/>
+        <path d="M 360,148 Q 363,215 360,282 Q 344,215 360,148 Z" fill="#5A8A5A" opacity="0.9"/>
+
+        <!-- === PITCH === -->
+        <ellipse cx="230" cy="215" rx="100" ry="88" fill="url(#pitchGrad)" filter="url(#glow)"/>
+
+        <!-- Pitch stripes -->
+        <ellipse cx="230" cy="215" rx="100" ry="88" fill="none" clip-path="url(#oval)"/>
+        <rect x="130" y="127" width="20" height="176" fill="rgba(0,0,0,0.08)" clip-path="url(#oval)"/>
+        <rect x="170" y="127" width="20" height="176" fill="rgba(0,0,0,0.08)" clip-path="url(#oval)"/>
+        <rect x="210" y="127" width="20" height="176" fill="rgba(0,0,0,0.08)" clip-path="url(#oval)"/>
+        <rect x="250" y="127" width="20" height="176" fill="rgba(0,0,0,0.08)" clip-path="url(#oval)"/>
+        <rect x="290" y="127" width="20" height="176" fill="rgba(0,0,0,0.08)" clip-path="url(#oval)"/>
+
+        <!-- Pitch lines -->
+        <ellipse cx="230" cy="215" rx="100" ry="88" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+        <line x1="130" y1="215" x2="330" y2="215" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+        <circle cx="230" cy="215" r="24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+        <circle cx="230" cy="215" r="2.5" fill="rgba(255,255,255,0.7)"/>
+        <!-- Penalty boxes -->
+        <rect x="176" y="127" width="108" height="35" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <rect x="176" y="268" width="108" height="35" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <rect x="198" y="127" width="64" height="16" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>
+        <rect x="198" y="287" width="64" height="16" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>
+        <!-- Goals -->
+        <rect x="212" y="122" width="36" height="7" rx="1" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <rect x="212" y="301" width="36" height="7" rx="1" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+
+        <!-- === FLOODLIGHTS (4 corners) === -->
+        <g fill="rgba(255,240,180,0.9)" filter="url(#softglow)">
+          <circle cx="108" cy="68" r="4"/>
+          <circle cx="352" cy="68" r="4"/>
+          <circle cx="108" cy="362" r="4"/>
+          <circle cx="352" cy="362" r="4"/>
+        </g>
+        <g fill="rgba(255,240,180,0.3)">
+          <circle cx="108" cy="68" r="14"/>
+          <circle cx="352" cy="68" r="14"/>
+          <circle cx="108" cy="362" r="14"/>
+          <circle cx="352" cy="362" r="14"/>
+        </g>
+
+        <!-- === PITCH AMBIENT GLOW === -->
+        <ellipse cx="230" cy="215" rx="110" ry="98" fill="url(#pitchGlow)"/>
+
+        <!-- === GOLD ACCENT RING === -->
+        <ellipse cx="230" cy="215" rx="215" ry="200" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <span class="stat-value">2,400+</span>
+    <span class="stat-label">כרטיסים נמכרו</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-value">98%</span>
+    <span class="stat-label">לקוחות מרוצים</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-value">24/7</span>
+    <span class="stat-label">תמיכה בעברית</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-value">₪</span>
+    <span class="stat-label">תשלום בשקלים</span>
+  </div>
+</div>
+
+<!-- MATCHES -->
+<section id="matches">
+  <div class="section-header">
+    <h2 class="section-title">משחקים <span>קרובים</span></h2>
+    <a href="#" class="section-link">כל המשחקים ←</a>
+  </div>
+  <div class="matches-grid">
+
+    <!-- Match 1 -->
+    <div class="match-card" onclick="openModal('ריאל מדריד vs ברצלונה', 'ל"א קלאסיקו', '26 מרץ 2026', '21:00', 890, 'ברנבאו')">
+      <div class="match-card-header">
+        <span class="competition-badge">לה ליגה</span>
+        <span class="match-date">26 מרץ 2026</span>
+      </div>
+      <div class="match-card-body">
+        <div class="team">
+          <div class="team-logo">👑</div>
+          <div class="team-name">ריאל מדריד</div>
+        </div>
+        <div class="vs-block">
+          <span class="vs-text">מול</span>
+          <span class="kick-off">21:00</span>
+        </div>
+        <div class="team">
+          <div class="team-logo">🔵🔴</div>
+          <div class="team-name">ברצלונה</div>
+        </div>
+      </div>
+      <div class="match-card-footer">
+        <div>
+          <div class="price-from">מחיר מתחיל מ</div>
+          <div><span class="price-value">₪890</span></div>
+        </div>
+        <div class="availability">
+          <div class="avail-dot avail-orange"></div>
+          <span style="font-size:0.75rem; color: #F39C12">זמינות נמוכה</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match 2 -->
+    <div class="match-card" onclick="openModal('ריאל מדריד vs מנצ\'סטר סיטי', 'ליגת האלופות', '8 אפריל 2026', '21:00', 1250, 'ברנבאו')">
+      <div class="match-card-header">
+        <span class="competition-badge" style="color:#E8C97A">ליגת האלופות</span>
+        <span class="match-date">8 אפריל 2026</span>
+      </div>
+      <div class="match-card-body">
+        <div class="team">
+          <div class="team-logo">👑</div>
+          <div class="team-name">ריאל מדריד</div>
+        </div>
+        <div class="vs-block">
+          <span class="vs-text">מול</span>
+          <span class="kick-off">21:00</span>
+        </div>
+        <div class="team">
+          <div class="team-logo">🔵</div>
+          <div class="team-name">מנצ'סטר סיטי</div>
+        </div>
+      </div>
+      <div class="match-card-footer">
+        <div>
+          <div class="price-from">מחיר מתחיל מ</div>
+          <div><span class="price-value">₪1,250</span></div>
+        </div>
+        <div class="availability">
+          <div class="avail-dot avail-red"></div>
+          <span style="font-size:0.75rem; color: #E74C3C">כמעט אזל</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match 3 -->
+    <div class="match-card" onclick="openModal('אתלטיקו מדריד vs סביליה', 'לה ליגה', '14 אפריל 2026', '20:00', 420, 'מטרופוליטנו')">
+      <div class="match-card-header">
+        <span class="competition-badge">לה ליגה</span>
+        <span class="match-date">14 אפריל 2026</span>
+      </div>
+      <div class="match-card-body">
+        <div class="team">
+          <div class="team-logo">🔴⚪</div>
+          <div class="team-name">אתלטיקו מדריד</div>
+        </div>
+        <div class="vs-block">
+          <span class="vs-text">מול</span>
+          <span class="kick-off">20:00</span>
+        </div>
+        <div class="team">
+          <div class="team-logo">⚪🔴</div>
+          <div class="team-name">סביליה</div>
+        </div>
+      </div>
+      <div class="match-card-footer">
+        <div>
+          <div class="price-from">מחיר מתחיל מ</div>
+          <div><span class="price-value">₪420</span></div>
+        </div>
+        <div class="availability">
+          <div class="avail-dot avail-green"></div>
+          <span style="font-size:0.75rem; color: #2ECC71">זמין</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match 4 -->
+    <div class="match-card" onclick="openModal('ריאל מדריד vs אתלטיקו מדריד', 'דרבי מדריד', '3 מאי 2026', '21:00', 1100, 'ברנבאו')">
+      <div class="match-card-header">
+        <span class="competition-badge">דרבי מדריד</span>
+        <span class="match-date">3 מאי 2026</span>
+      </div>
+      <div class="match-card-body">
+        <div class="team">
+          <div class="team-logo">👑</div>
+          <div class="team-name">ריאל מדריד</div>
+        </div>
+        <div class="vs-block">
+          <span class="vs-text">מול</span>
+          <span class="kick-off">21:00</span>
+        </div>
+        <div class="team">
+          <div class="team-logo">🔴⚪</div>
+          <div class="team-name">אתלטיקו מדריד</div>
+        </div>
+      </div>
+      <div class="match-card-footer">
+        <div>
+          <div class="price-from">מחיר מתחיל מ</div>
+          <div><span class="price-value">₪1,100</span></div>
+        </div>
+        <div class="availability">
+          <div class="avail-dot avail-orange"></div>
+          <span style="font-size:0.75rem; color: #F39C12">זמינות מוגבלת</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SEAT SELECTOR -->
+<section id="seats" style="padding-top: 0;">
+  <div class="seat-section">
+    <div class="section-header" style="margin-bottom: 2rem;">
+      <h2 class="section-title">בחר את <span>המושב שלך</span></h2>
+    </div>
+    <div class="seat-section-inner">
+      <div>
+        <div class="stadium-map-wrap" id="map-wrap" style="width:100%; max-width:560px; margin:0 auto; display:block;">
+          <div class="stt" id="stt"></div>
+          <svg id="seat-map" style="width:100%;height:auto;" viewBox="0 0 460 430" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect x="5" y="5" width="450" height="420" rx="80" ry="80" fill="#161616" stroke="rgba(201,168,76,0.15)" stroke-width="1.5"/>
+
+            <!-- TOP UPPER -->
+            <rect x="90" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="701" data-price="€296" data-left="2"/>
+            <rect x="115" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="703" data-price="€199" data-left="2"/>
+            <rect x="140" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="705" data-price="€199" data-left="2"/>
+            <rect x="165" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="707" data-price="€199" data-left="2"/>
+            <rect x="190" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="709" data-price="€199" data-left="2"/>
+            <rect x="215" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="710" data-price="€197" data-left="2"/>
+            <rect x="240" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="708" data-price="€199" data-left="2"/>
+            <rect x="265" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="706" data-price="€199" data-left="2"/>
+            <rect x="290" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="704" data-price="€296" data-left="2"/>
+            <rect x="315" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="702" data-price="€237" data-left="2"/>
+            <rect x="340" y="10" width="22" height="14" rx="2" class="sblock z-upper" data-sec="700" data-price="€296" data-left="2"/>
+
+            <rect x="68" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="631" data-price="€245" data-left="2"/>
+            <rect x="93" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="633" data-price="€250" data-left="2"/>
+            <rect x="118" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="537" data-price="€261" data-left="2"/>
+            <rect x="143" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="539" data-price="€261" data-left="2"/>
+            <rect x="168" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="541" data-price="€266" data-left="2"/>
+            <rect x="193" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="543" data-price="€267" data-left="2"/>
+            <rect x="218" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="542" data-price="€255" data-left="2"/>
+            <rect x="243" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="540" data-price="€255" data-left="2"/>
+            <rect x="268" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="538" data-price="€245" data-left="2"/>
+            <rect x="293" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="536" data-price="€197" data-left="2"/>
+            <rect x="318" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="634" data-price="€355" data-left="2"/>
+            <rect x="343" y="27" width="22" height="14" rx="2" class="sblock z-upper" data-sec="632" data-price="€237" data-left="2"/>
+
+            <rect x="50" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="533" data-price="€230" data-left="2"/>
+            <rect x="75" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="435" data-price="€238" data-left="2"/>
+            <rect x="100" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="437" data-price="€410" data-left="2"/>
+            <rect x="125" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="439" data-price="€460" data-left="2"/>
+            <rect x="150" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="441" data-price="€460" data-left="2"/>
+            <rect x="175" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="443" data-price="€460" data-left="2"/>
+            <rect x="200" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="444" data-price="€282" data-left="2"/>
+            <rect x="225" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="442" data-price="€282" data-left="2"/>
+            <rect x="250" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="440" data-price="€282" data-left="2"/>
+            <rect x="275" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="438" data-price="€237" data-left="2"/>
+            <rect x="300" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="436" data-price="€237" data-left="2"/>
+            <rect x="325" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="534" data-price="€355" data-left="2"/>
+            <rect x="350" y="44" width="22" height="14" rx="2" class="sblock z-upper" data-sec="632" data-price="€237" data-left="2"/>
+
+            <!-- LEFT UPPER SIDE -->
+            <rect x="12" y="70" width="22" height="14" rx="2" class="sblock z-upper" data-sec="629" data-price="€167" data-left="4"/>
+            <rect x="12" y="87" width="22" height="14" rx="2" class="sblock z-upper" data-sec="627" data-price="€152" data-left="4"/>
+            <rect x="12" y="104" width="22" height="14" rx="2" class="sblock z-upper" data-sec="625" data-price="€168" data-left="4"/>
+            <rect x="12" y="121" width="22" height="14" rx="2" class="sblock z-upper" data-sec="623" data-price="€173" data-left="4"/>
+            <rect x="12" y="138" width="22" height="14" rx="2" class="sblock z-upper" data-sec="621" data-price="€168" data-left="4"/>
+            <rect x="12" y="155" width="22" height="14" rx="2" class="sblock z-upper" data-sec="619" data-price="€208" data-left="4"/>
+            <rect x="12" y="172" width="22" height="14" rx="2" class="sblock z-upper" data-sec="617" data-price="€152" data-left="4"/>
+            <rect x="12" y="189" width="22" height="14" rx="2" class="sblock z-upper" data-sec="615" data-price="€152" data-left="4"/>
+            <rect x="12" y="206" width="22" height="14" rx="2" class="sblock z-upper" data-sec="613" data-price="€237" data-left="4"/>
+            <rect x="12" y="223" width="22" height="14" rx="2" class="sblock z-upper" data-sec="611" data-price="€237" data-left="4"/>
+            <rect x="12" y="240" width="22" height="14" rx="2" class="sblock z-upper" data-sec="609" data-price="€296" data-left="4"/>
+            <rect x="12" y="257" width="22" height="14" rx="2" class="sblock z-upper" data-sec="607" data-price="€199" data-left="4"/>
+            <rect x="12" y="274" width="22" height="14" rx="2" class="sblock z-upper" data-sec="605" data-price="€296" data-left="4"/>
+
+            <!-- RIGHT UPPER SIDE -->
+            <rect x="426" y="70" width="22" height="14" rx="2" class="sblock z-upper" data-sec="630" data-price="€237" data-left="4"/>
+            <rect x="426" y="87" width="22" height="14" rx="2" class="sblock z-upper" data-sec="628" data-price="€355" data-left="4"/>
+            <rect x="426" y="104" width="22" height="14" rx="2" class="sblock z-upper" data-sec="626" data-price="€296" data-left="4"/>
+            <rect x="426" y="121" width="22" height="14" rx="2" class="sblock z-upper" data-sec="624" data-price="€319" data-left="5"/>
+            <rect x="426" y="138" width="22" height="14" rx="2" class="sblock z-upper" data-sec="622" data-price="€296" data-left="4"/>
+            <rect x="426" y="155" width="22" height="14" rx="2" class="sblock z-upper" data-sec="620" data-price="€355" data-left="4"/>
+            <rect x="426" y="172" width="22" height="14" rx="2" class="sblock z-upper" data-sec="618" data-price="€296" data-left="4"/>
+            <rect x="426" y="189" width="22" height="14" rx="2" class="sblock z-upper" data-sec="616" data-price="€286" data-left="4"/>
+            <rect x="426" y="206" width="22" height="14" rx="2" class="sblock z-upper" data-sec="614" data-price="€154" data-left="4"/>
+            <rect x="426" y="223" width="22" height="14" rx="2" class="sblock z-upper" data-sec="612" data-price="€286" data-left="4"/>
+            <rect x="426" y="240" width="22" height="14" rx="2" class="sblock z-upper" data-sec="610" data-price="€296" data-left="4"/>
+            <rect x="426" y="257" width="22" height="14" rx="2" class="sblock z-upper" data-sec="608" data-price="€296" data-left="4"/>
+            <rect x="426" y="274" width="22" height="14" rx="2" class="sblock z-upper" data-sec="606" data-price="€286" data-left="4"/>
+
+            <!-- BOTTOM UPPER -->
+            <rect x="50" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="609" data-price="€414" data-left="3"/>
+            <rect x="75" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="611" data-price="€183" data-left="2"/>
+            <rect x="100" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="807" data-price="€199" data-left="2"/>
+            <rect x="125" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="805" data-price="€413" data-left="2"/>
+            <rect x="150" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="803" data-price="€296" data-left="2"/>
+            <rect x="175" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="801" data-price="€261" data-left="2"/>
+            <rect x="200" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="802" data-price="€261" data-left="2"/>
+            <rect x="225" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="804" data-price="€199" data-left="2"/>
+            <rect x="250" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="806" data-price="€296" data-left="2"/>
+            <rect x="275" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="808" data-price="€296" data-left="2"/>
+            <rect x="300" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="810" data-price="€197" data-left="2"/>
+            <rect x="325" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="812" data-price="€197" data-left="2"/>
+            <rect x="350" y="371" width="22" height="14" rx="2" class="sblock z-upper" data-sec="814" data-price="€414" data-left="3"/>
+
+            <rect x="68" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="511" data-price="€296" data-left="2"/>
+            <rect x="93" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="509" data-price="€244" data-left="2"/>
+            <rect x="118" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="507" data-price="€261" data-left="2"/>
+            <rect x="143" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="505" data-price="€312" data-left="2"/>
+            <rect x="168" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="503" data-price="€355" data-left="2"/>
+            <rect x="193" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="501" data-price="€261" data-left="2"/>
+            <rect x="218" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="502" data-price="€261" data-left="2"/>
+            <rect x="243" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="504" data-price="€199" data-left="2"/>
+            <rect x="268" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="506" data-price="€296" data-left="2"/>
+            <rect x="293" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="508" data-price="€296" data-left="2"/>
+            <rect x="318" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="510" data-price="€255" data-left="2"/>
+            <rect x="343" y="388" width="22" height="14" rx="2" class="sblock z-upper" data-sec="512" data-price="€261" data-left="2"/>
+
+            <!-- ===== MIDDLE TIER ===== -->
+            <rect x="37" y="70" width="20" height="14" rx="2" class="sblock z-mid" data-sec="525" data-price="€178" data-left="4"/>
+            <rect x="37" y="87" width="20" height="14" rx="2" class="sblock z-mid" data-sec="523" data-price="€230" data-left="4"/>
+            <rect x="37" y="104" width="20" height="14" rx="2" class="sblock z-mid" data-sec="521" data-price="€168" data-left="4"/>
+            <rect x="37" y="121" width="20" height="14" rx="2" class="sblock z-mid" data-sec="519" data-price="€173" data-left="4"/>
+            <rect x="37" y="138" width="20" height="14" rx="2" class="sblock z-mid" data-sec="517" data-price="€208" data-left="4"/>
+            <rect x="37" y="155" width="20" height="14" rx="2" class="sblock z-mid" data-sec="515" data-price="€199" data-left="4"/>
+            <rect x="37" y="172" width="20" height="14" rx="2" class="sblock z-mid" data-sec="513" data-price="€199" data-left="4"/>
+            <rect x="37" y="189" width="20" height="14" rx="2" class="sblock z-mid" data-sec="511" data-price="€296" data-left="4"/>
+            <rect x="37" y="206" width="20" height="14" rx="2" class="sblock z-mid" data-sec="509" data-price="€244" data-left="4"/>
+            <rect x="37" y="223" width="20" height="14" rx="2" class="sblock z-mid" data-sec="507" data-price="€261" data-left="4"/>
+            <rect x="37" y="240" width="20" height="14" rx="2" class="sblock z-mid" data-sec="505" data-price="€312" data-left="4"/>
+            <rect x="37" y="257" width="20" height="14" rx="2" class="sblock z-mid" data-sec="503" data-price="€287" data-left="4"/>
+
+            <rect x="403" y="70" width="20" height="14" rx="2" class="sblock z-mid" data-sec="526" data-price="€225" data-left="4"/>
+            <rect x="403" y="87" width="20" height="14" rx="2" class="sblock z-mid" data-sec="524" data-price="€296" data-left="4"/>
+            <rect x="403" y="104" width="20" height="14" rx="2" class="sblock z-mid" data-sec="522" data-price="€296" data-left="4"/>
+            <rect x="403" y="121" width="20" height="14" rx="2" class="sblock z-mid" data-sec="520" data-price="€296" data-left="4"/>
+            <rect x="403" y="138" width="20" height="14" rx="2" class="sblock z-mid" data-sec="518" data-price="€355" data-left="4"/>
+            <rect x="403" y="155" width="20" height="14" rx="2" class="sblock z-mid" data-sec="516" data-price="€296" data-left="4"/>
+            <rect x="403" y="172" width="20" height="14" rx="2" class="sblock z-mid" data-sec="514" data-price="€245" data-left="4"/>
+            <rect x="403" y="189" width="20" height="14" rx="2" class="sblock z-mid" data-sec="512" data-price="€245" data-left="4"/>
+            <rect x="403" y="206" width="20" height="14" rx="2" class="sblock z-mid" data-sec="510" data-price="€261" data-left="4"/>
+            <rect x="403" y="223" width="20" height="14" rx="2" class="sblock z-mid" data-sec="508" data-price="€312" data-left="4"/>
+            <rect x="403" y="240" width="20" height="14" rx="2" class="sblock z-mid" data-sec="506" data-price="€286" data-left="4"/>
+            <rect x="403" y="257" width="20" height="14" rx="2" class="sblock z-mid" data-sec="504" data-price="€199" data-left="4"/>
+
+            <!-- TOP MIDDLE ROW -->
+            <rect x="60" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="431" data-price="€230" data-left="2"/>
+            <rect x="83" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="329" data-price="€353" data-left="2"/>
+            <rect x="106" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="331" data-price="€413" data-left="2"/>
+            <rect x="129" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="333" data-price="€267" data-left="2"/>
+            <rect x="152" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="335" data-price="€353" data-left="2"/>
+            <rect x="175" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="3335" data-price="€353" data-left="2"/>
+            <rect x="198" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="3336" data-price="€325" data-left="2"/>
+            <rect x="221" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="336" data-price="€281" data-left="2"/>
+            <rect x="244" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="334" data-price="€281" data-left="2"/>
+            <rect x="267" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="332" data-price="€325" data-left="2"/>
+            <rect x="290" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="330" data-price="€235" data-left="2"/>
+            <rect x="313" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="328" data-price="€647" data-left="2"/>
+            <rect x="336" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="432" data-price="€413" data-left="2"/>
+            <rect x="359" y="61" width="20" height="13" rx="2" class="sblock z-mid" data-sec="430" data-price="€296" data-left="2"/>
+
+            <!-- BOTTOM MIDDLE ROW -->
+            <rect x="60" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="415" data-price="€255" data-left="2"/>
+            <rect x="83" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="413" data-price="€325" data-left="2"/>
+            <rect x="106" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="411" data-price="€287" data-left="2"/>
+            <rect x="129" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="409" data-price="€312" data-left="2"/>
+            <rect x="152" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="407" data-price="€261" data-left="2"/>
+            <rect x="175" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="405" data-price="€261" data-left="2"/>
+            <rect x="198" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="403" data-price="€312" data-left="2"/>
+            <rect x="221" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="401" data-price="€415" data-left="2"/>
+            <rect x="244" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="402" data-price="€339" data-left="4"/>
+            <rect x="267" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="404" data-price="€355" data-left="2"/>
+            <rect x="290" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="406" data-price="€261" data-left="2"/>
+            <rect x="313" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="408" data-price="€255" data-left="2"/>
+            <rect x="336" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="410" data-price="€245" data-left="2"/>
+            <rect x="359" y="357" width="20" height="13" rx="2" class="sblock z-mid" data-sec="412" data-price="€245" data-left="2"/>
+
+            <!-- ===== LOWER TIER ===== -->
+            <rect x="60" y="87" width="18" height="13" rx="2" class="sblock z-lower" data-sec="323" data-price="€250" data-left="2"/>
+            <rect x="60" y="103" width="18" height="13" rx="2" class="sblock z-lower" data-sec="321" data-price="€230" data-left="2"/>
+            <rect x="60" y="119" width="18" height="13" rx="2" class="sblock z-lower" data-sec="319" data-price="€267" data-left="2"/>
+            <rect x="60" y="135" width="18" height="13" rx="2" class="sblock z-lower" data-sec="317" data-price="€267" data-left="2"/>
+            <rect x="60" y="151" width="18" height="13" rx="2" class="sblock z-lower" data-sec="315" data-price="€267" data-left="2"/>
+            <rect x="60" y="167" width="18" height="13" rx="2" class="sblock z-lower" data-sec="313" data-price="€255" data-left="2"/>
+            <rect x="60" y="183" width="18" height="13" rx="2" class="sblock z-lower" data-sec="311" data-price="€312" data-left="2"/>
+            <rect x="60" y="199" width="18" height="13" rx="2" class="sblock z-lower" data-sec="309" data-price="€287" data-left="2"/>
+            <rect x="60" y="215" width="18" height="13" rx="2" class="sblock z-lower" data-sec="307" data-price="€325" data-left="2"/>
+            <rect x="60" y="231" width="18" height="13" rx="2" class="sblock z-lower" data-sec="305" data-price="€312" data-left="2"/>
+            <rect x="60" y="247" width="18" height="13" rx="2" class="sblock z-lower" data-sec="303" data-price="€287" data-left="2"/>
+            <rect x="60" y="263" width="18" height="13" rx="2" class="sblock z-lower" data-sec="301" data-price="€325" data-left="2"/>
+            <rect x="60" y="279" width="18" height="13" rx="2" class="sblock z-lower" data-sec="211" data-price="€306" data-left="2"/>
+            <rect x="60" y="295" width="18" height="13" rx="2" class="sblock z-lower" data-sec="209" data-price="€366" data-left="2"/>
+            <rect x="60" y="311" width="18" height="13" rx="2" class="sblock z-lower" data-sec="207" data-price="€366" data-left="2"/>
+            <rect x="60" y="327" width="18" height="13" rx="2" class="sblock z-lower" data-sec="205" data-price="€312" data-left="2"/>
+
+            <rect x="382" y="87" width="18" height="13" rx="2" class="sblock z-lower" data-sec="324" data-price="€325" data-left="2"/>
+            <rect x="382" y="103" width="18" height="13" rx="2" class="sblock z-lower" data-sec="322" data-price="€296" data-left="2"/>
+            <rect x="382" y="119" width="18" height="13" rx="2" class="sblock z-lower" data-sec="320" data-price="€230" data-left="2"/>
+            <rect x="382" y="135" width="18" height="13" rx="2" class="sblock z-lower" data-sec="318" data-price="€281" data-left="2"/>
+            <rect x="382" y="151" width="18" height="13" rx="2" class="sblock z-lower" data-sec="316" data-price="€267" data-left="2"/>
+            <rect x="382" y="167" width="18" height="13" rx="2" class="sblock z-lower" data-sec="314" data-price="€261" data-left="2"/>
+            <rect x="382" y="183" width="18" height="13" rx="2" class="sblock z-lower" data-sec="312" data-price="€261" data-left="2"/>
+            <rect x="382" y="199" width="18" height="13" rx="2" class="sblock z-lower" data-sec="310" data-price="€339" data-left="4"/>
+            <rect x="382" y="215" width="18" height="13" rx="2" class="sblock z-lower" data-sec="308" data-price="€245" data-left="2"/>
+            <rect x="382" y="231" width="18" height="13" rx="2" class="sblock z-lower" data-sec="306" data-price="€343" data-left="4"/>
+            <rect x="382" y="247" width="18" height="13" rx="2" class="sblock z-lower" data-sec="304" data-price="€261" data-left="2"/>
+            <rect x="382" y="263" width="18" height="13" rx="2" class="sblock z-lower" data-sec="302" data-price="€286" data-left="2"/>
+            <rect x="382" y="279" width="18" height="13" rx="2" class="sblock z-lower" data-sec="212" data-price="€261" data-left="2"/>
+            <rect x="382" y="295" width="18" height="13" rx="2" class="sblock z-lower" data-sec="210" data-price="€245" data-left="2"/>
+            <rect x="382" y="311" width="18" height="13" rx="2" class="sblock z-lower" data-sec="208" data-price="€199" data-left="2"/>
+            <rect x="382" y="327" width="18" height="13" rx="2" class="sblock z-lower" data-sec="206" data-price="€286" data-left="2"/>
+
+            <!-- TOP LOWER ROW -->
+            <rect x="80" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="225" data-price="€267" data-left="2"/>
+            <rect x="101" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="227" data-price="€267" data-left="2"/>
+            <rect x="122" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="129" data-price="€325" data-left="2"/>
+            <rect x="143" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="131" data-price="€267" data-left="2"/>
+            <rect x="164" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="133" data-price="€267" data-left="2"/>
+            <rect x="185" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="134" data-price="€325" data-left="2"/>
+            <rect x="206" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="132" data-price="€281" data-left="2"/>
+            <rect x="227" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="130" data-price="€325" data-left="2"/>
+            <rect x="248" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="128" data-price="€286" data-left="2"/>
+            <rect x="269" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="126" data-price="€225" data-left="2"/>
+            <rect x="290" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="124" data-price="€286" data-left="2"/>
+            <rect x="311" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="122" data-price="€281" data-left="2"/>
+            <rect x="332" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="120" data-price="€230" data-left="2"/>
+            <rect x="353" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="228" data-price="€267" data-left="2"/>
+            <rect x="374" y="78" width="18" height="12" rx="2" class="sblock z-lower" data-sec="226" data-price="€296" data-left="2"/>
+
+            <!-- BOTTOM LOWER ROW -->
+            <rect x="80" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="211" data-price="€366" data-left="2"/>
+            <rect x="101" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="207" data-price="€366" data-left="2"/>
+            <rect x="122" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="205" data-price="€312" data-left="2"/>
+            <rect x="143" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="401" data-price="€415" data-left="2"/>
+            <rect x="164" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="403" data-price="€339" data-left="4"/>
+            <rect x="185" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="402" data-price="€355" data-left="2"/>
+            <rect x="206" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="404" data-price="€261" data-left="2"/>
+            <rect x="227" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="406" data-price="€261" data-left="2"/>
+            <rect x="248" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="408" data-price="€255" data-left="2"/>
+            <rect x="269" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="410" data-price="€261" data-left="2"/>
+            <rect x="290" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="412" data-price="€245" data-left="2"/>
+            <rect x="311" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="414" data-price="€245" data-left="2"/>
+            <rect x="332" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="200" data-price="€672" data-left="2"/>
+            <rect x="353" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="202" data-price="€366" data-left="2"/>
+            <rect x="374" y="340" width="18" height="12" rx="2" class="sblock z-lower" data-sec="204" data-price="€343" data-left="2"/>
+
+            <!-- ===== VIP / PALCO ===== -->
+            <rect x="152" y="91" width="22" height="14" rx="2" class="sblock z-palco" data-sec="PALCO" data-price="€647+" data-left="2"/>
+            <rect x="177" y="91" width="22" height="14" rx="2" class="sblock z-palco" data-sec="PALCO" data-price="€647+" data-left="2"/>
+            <rect x="202" y="91" width="22" height="14" rx="2" class="sblock z-palco" data-sec="PALCO" data-price="€647+" data-left="2"/>
+            <rect x="227" y="91" width="22" height="14" rx="2" class="sblock z-palco" data-sec="PALCO" data-price="€647+" data-left="2"/>
+            <rect x="252" y="91" width="22" height="14" rx="2" class="sblock z-palco" data-sec="PALCO" data-price="€647+" data-left="2"/>
+            <rect x="277" y="91" width="22" height="14" rx="2" class="sblock z-palco" data-sec="PALCO" data-price="€647+" data-left="2"/>
+
+            <rect x="152" y="325" width="22" height="14" rx="2" class="sblock z-vip" data-sec="VIP SUD" data-price="€366+" data-left="2"/>
+            <rect x="177" y="325" width="22" height="14" rx="2" class="sblock z-vip" data-sec="VIP SUD" data-price="€366+" data-left="2"/>
+            <rect x="202" y="325" width="22" height="14" rx="2" class="sblock z-vip" data-sec="VIP SUD" data-price="€672+" data-left="2"/>
+            <rect x="227" y="325" width="22" height="14" rx="2" class="sblock z-vip" data-sec="VIP SUD" data-price="€672+" data-left="2"/>
+            <rect x="252" y="325" width="22" height="14" rx="2" class="sblock z-vip" data-sec="VIP SUD" data-price="€366+" data-left="2"/>
+            <rect x="277" y="325" width="22" height="14" rx="2" class="sblock z-vip" data-sec="VIP SUD" data-price="€366+" data-left="2"/>
+
+            <!-- ===== PITCH ===== -->
+            <rect x="98" y="108" width="264" height="214" rx="8" fill="#1A3A1A"/>
+            <rect x="100" y="110" width="260" height="210" rx="7" fill="#2D6A2D"/>
+            <rect x="100" y="110" width="260" height="210" rx="7" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+            <line x1="100" y1="215" x2="360" y2="215" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <circle cx="230" cy="215" r="28" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <circle cx="230" cy="215" r="2" fill="rgba(255,255,255,0.5)"/>
+            <rect x="155" y="110" width="150" height="42" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <rect x="155" y="278" width="150" height="42" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <rect x="186" y="110" width="88" height="18" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <rect x="186" y="302" width="88" height="18" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <rect x="204" y="106" width="52" height="6" rx="1" fill="rgba(255,255,255,0.15)"/>
+            <rect x="204" y="318" width="52" height="6" rx="1" fill="rgba(255,255,255,0.15)"/>
+            <rect x="100" y="110" width="260" height="210" rx="7" fill="none" stroke="rgba(45,106,45,0.6)" stroke-width="3" filter="url(#glow2)"/>
+          </svg>
+        </div>
+        <p style="text-align:center; color: var(--gray); font-size: 0.8rem; margin-top: 1rem;">לחץ על כל בלוק לבחירת מושב</p>
+      </div>
+      <div>
+        <div class="legend">
+          <div class="legend-title">אזורי הישיבה</div>
+          <div class="legend-item" id="leg-palco">
+            <div class="legend-left">
+              <div class="legend-color" style="background: #E8C97A"></div>
+              <span class="legend-zone">Palco — טריביונה ראשית</span>
+            </div>
+            <span class="legend-price">₪2,400+</span>
+          </div>
+          <div class="legend-item" id="leg-vip">
+            <div class="legend-left">
+              <div class="legend-color" style="background: #C9A84C"></div>
+              <span class="legend-zone">VIP — דרום</span>
+            </div>
+            <span class="legend-price">₪1,400+</span>
+          </div>
+          <div class="legend-item" id="leg-lower">
+            <div class="legend-left">
+              <div class="legend-color" style="background: #3A8E3A"></div>
+              <span class="legend-zone">טיר תחתון</span>
+            </div>
+            <span class="legend-price">₪980+</span>
+          </div>
+          <div class="legend-item" id="leg-mid">
+            <div class="legend-left">
+              <div class="legend-color" style="background: #4A9E4A"></div>
+              <span class="legend-zone">טיר אמצעי</span>
+            </div>
+            <span class="legend-price">₪720+</span>
+          </div>
+          <div class="legend-item" id="leg-upper">
+            <div class="legend-left">
+              <div class="legend-color" style="background: #5BA85B"></div>
+              <span class="legend-zone">טיר עליון</span>
+            </div>
+            <span class="legend-price">₪490+</span>
+          </div>
+        </div>
+        <div id="selected-info" style="margin-top: 1.5rem; padding: 1rem; background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.15); border-radius: 8px; display:none;">
+          <p style="font-size: 0.8rem; color: var(--gold); font-weight: 700; margin-bottom: 6px;" id="sel-title">בלוק נבחר</p>
+          <p style="font-size: 0.85rem; color: var(--white);" id="sel-detail"></p>
+          <button class="btn-primary" style="width:100%; margin-top:12px; padding:10px;" onclick="document.getElementById('matches').scrollIntoView({behavior:'smooth'})">בחר משחק →</button>
+        </div>
+        <div style="margin-top: 1rem; padding: 1rem; background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.15); border-radius: 8px;">
+          <p style="font-size: 0.8rem; color: var(--gray); line-height: 1.6;">
+            💡 המחירים כוללים את כל העמלות. אחריות מלאה — אם הכרטיס לא תקין, תקבל החזר מלא.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="trust">
+  <div class="trust-section">
+    <h2 class="section-title" style="font-size: 2rem;">למה לקנות <span style="color: var(--gold)">דרכנו?</span></h2>
+    <p style="color: var(--gray); margin-top: 0.75rem; font-size: 0.95rem;">השירות היחיד בעברית לכרטיסים למשחקי מדריד</p>
+    <div class="trust-grid">
+      <div class="trust-item">
+        <div class="trust-icon">🇮🇱</div>
+        <div class="trust-title">בעברית, עבורך</div>
+        <div class="trust-desc">תמיכה מלאה בעברית. מהרגע שאתה נכנס לאתר ועד שאתה יושב באצטדיון.</div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🔒</div>
+        <div class="trust-title">כרטיסים מאומתים</div>
+        <div class="trust-desc">כל כרטיס נבדק לפני שנשלח. אחריות מלאה — אם יש בעיה, אנחנו מסדרים.</div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">₪</div>
+        <div class="trust-title">תשלום בשקלים</div>
+        <div class="trust-desc">שלם בכרטיס ישראלי, בשקלים. ללא עמלות המרה מפתיעות.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo" style="margin-bottom: 0;">
+        <div class="logo-icon">⚽</div>
+        <div class="logo-text">מדריד<span>טיקטס</span></div>
+      </div>
+      <p>הפלטפורמה הישראלית לכרטיסי כדורגל במדריד. קונים, מוכרים, ועוזרים לך להגיע לאצטדיון.</p>
+    </div>
+    <div class="footer-col">
+      <h4>משחקים</h4>
+      <ul>
+        <li><a href="#">ריאל מדריד</a></li>
+        <li><a href="#">אתלטיקו מדריד</a></li>
+        <li><a href="#">ל"א קלאסיקו</a></li>
+        <li><a href="#">ליגת האלופות</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>שירות</h4>
+      <ul>
+        <li><a href="#">איך זה עובד</a></li>
+        <li><a href="#">שאלות נפוצות</a></li>
+        <li><a href="#">מדיניות החזרות</a></li>
+        <li><a href="#">יצירת קשר</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>צור קשר</h4>
+      <ul>
+        <li><a href="https://wa.me/34600000000">📱 וואטסאפ</a></li>
+        <li><a href="mailto:info@madridtickets.co.il">✉️ אימייל</a></li>
+        <li><a href="#">💬 טלגרם</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 מדריד טיקטס — כל הזכויות שמורות</span>
+    <span>נבנה עם ❤️ עבור הקהילה הישראלית במדריד</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-match">
+      <div class="modal-teams" id="modal-teams">ריאל מדריד vs ברצלונה</div>
+      <div class="modal-info" id="modal-info">לה ליגה • 26 מרץ 2026 • 21:00 • ברנבאו</div>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <p style="font-size: 0.8rem; color: var(--gray); margin-bottom: 0.75rem;">קטגוריה</p>
+      <select id="zone-select" style="width: 100%; background: var(--dark3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 14px; color: var(--white); font-family: Heebo; font-size: 0.9rem; direction: rtl;" onchange="updatePrice()">
+        <option value="380">קטגוריה 3 — ₪380 לכרטיס</option>
+        <option value="620">קטגוריה 2 — ₪620 לכרטיס</option>
+        <option value="980">קטגוריה 1 — ₪980 לכרטיס</option>
+        <option value="1800">VIP — ₪1,800 לכרטיס</option>
+      </select>
+    </div>
+
+    <div class="qty-selector">
+      <span class="qty-label">מספר כרטיסים</span>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-value" id="qty-value">2</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <div class="price-breakdown">
+      <div class="price-row">
+        <span>מחיר לכרטיס</span>
+        <span id="price-per">₪380</span>
+      </div>
+      <div class="price-row">
+        <span>כמות</span>
+        <span id="price-qty">× 2</span>
+      </div>
+      <div class="price-row">
+        <span>עמלת שירות</span>
+        <span id="price-fee">₪76</span>
+      </div>
+      <div class="price-row">
+        <span>סה"כ לתשלום</span>
+        <span id="price-total">₪836</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width: 100%; text-align: center; padding: 16px;" onclick="handleBuy()">
+      המשך לתשלום →
+    </button>
+    <p style="text-align: center; font-size: 0.75rem; color: var(--gray); margin-top: 0.75rem;">🔒 תשלום מאובטח • אחריות מלאה על הכרטיסים</p>
+  </div>
+</div>
+
+<script>
+  let qty = 2;
+  let basePrice = 380;
+
+  function openModal(teams, comp, date, time, minPrice, stadium) {
+    document.getElementById('modal-teams').textContent = teams;
+    document.getElementById('modal-info').textContent = `${comp} • ${date} • ${time} • ${stadium}`;
+    const select = document.getElementById('zone-select');
+    const options = select.options;
+    for (let i = 0; i < options.length; i++) {
+      if (parseInt(options[i].value) >= minPrice) { select.selectedIndex = i; break; }
+    }
+    qty = 2;
+    document.getElementById('qty-value').textContent = qty;
+    updatePrice();
+    document.getElementById('modal-overlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  function changeQty(delta) {
+    qty = Math.max(1, Math.min(8, qty + delta));
+    document.getElementById('qty-value').textContent = qty;
+    updatePrice();
+  }
+
+  function updatePrice() {
+    basePrice = parseInt(document.getElementById('zone-select').value);
+    const fee = Math.round(basePrice * qty * 0.1);
+    const total = basePrice * qty + fee;
+    document.getElementById('price-per').textContent = `₪${basePrice.toLocaleString()}`;
+    document.getElementById('price-qty').textContent = `× ${qty}`;
+    document.getElementById('price-fee').textContent = `₪${fee.toLocaleString()}`;
+    document.getElementById('price-total').textContent = `₪${total.toLocaleString()}`;
+  }
+
+  function handleBuy() {
+    alert('🎉 תודה! ניצור איתך קשר בוואטסאפ תוך שעה לאישור ההזמנה.');
+    closeModal();
+  }
+
+  // ===== SEAT MAP INTERACTIONS =====
+  const stt = document.getElementById('stt');
+  let selectedBlock = null;
+
+  function eurToIls(euroStr) {
+    const num = parseFloat(euroStr.replace('€','').replace('+',''));
+    if (isNaN(num)) return euroStr;
+    const ils = Math.round(num * 3.9);
+    return euroStr.includes('+') ? `₪${ils.toLocaleString()}+` : `₪${ils.toLocaleString()}`;
+  }
+
+  document.querySelectorAll('.sblock').forEach(block => {
+    block.addEventListener('mouseenter', function(e) {
+      const sec = this.dataset.sec;
+      const price = this.dataset.price;
+      const left = this.dataset.left || '2';
+      const ils = eurToIls(price);
+      stt.innerHTML = `<strong>בלוק ${sec}</strong>${price} · ${ils}<br><span style="color:#888;font-size:0.72rem">${left} כרטיסים זמינים</span>`;
+      stt.style.display = 'block';
+      positionTooltip(e);
+    });
+
+    block.addEventListener('mousemove', positionTooltip);
+
+    block.addEventListener('mouseleave', function() {
+      stt.style.display = 'none';
+    });
+
+    block.addEventListener('click', function() {
+      if (selectedBlock) selectedBlock.classList.remove('sel');
+      this.classList.add('sel');
+      selectedBlock = this;
+
+      const sec = this.dataset.sec;
+      const price = this.dataset.price;
+      const left = this.dataset.left || '2';
+      const ils = eurToIls(price);
+
+      const info = document.getElementById('selected-info');
+      document.getElementById('sel-title').textContent = `בלוק ${sec} — נבחר ✓`;
+      document.getElementById('sel-detail').textContent = `${price} · ${ils} · ${left} כרטיסים זמינים`;
+      info.style.display = 'block';
+    });
+  });
+
+  function positionTooltip(e) {
+    const wrap = document.getElementById('map-wrap');
+    const rect = wrap.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    stt.style.left = (x + 10) + 'px';
+    stt.style.top = (y - 50) + 'px';
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const id = a.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+</body>
+</html>
